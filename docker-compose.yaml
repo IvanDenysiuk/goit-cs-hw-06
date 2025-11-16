@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Сервіс MongoDB
+  mongodb:
+    image: mongo:7.0
+    container_name: messages_mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: messages_db
+    networks:
+      - app_network
+
+  # Сервіс вебдодатку
+  webapp:
+    build: .
+    container_name: webapp_container
+    restart: always
+    ports:
+      - "3000:3000"
+      - "5000:5000"
+    depends_on:
+      - mongodb
+    networks:
+      - app_network
+    environment:
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=27017
+
+# Volumes для збереження даних MongoDB
+volumes:
+  mongodb_data:
+    driver: local
+
+# Мережа для взаємодії контейнерів
+networks:
+  app_network:
+    driver: bridge
